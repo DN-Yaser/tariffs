@@ -21,6 +21,7 @@ html{font-size:clamp(13px,3.9vw,16px);-webkit-text-size-adjust:100%}
 *{box-sizing:border-box;font-family:'Shabnam',system-ui,sans-serif;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 body{background:var(--bg);color:var(--text);padding:.5rem;padding-bottom:calc(4.5rem + env(safe-area-inset-bottom))}
 .container{max-width:900px;margin:0 auto}
+[hidden]{display:none!important}
 button{cursor:pointer;font-family:inherit}
 .box{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:.7rem .8rem;margin-bottom:.6rem}
 .top{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
@@ -28,7 +29,9 @@ button{cursor:pointer;font-family:inherit}
 .badge{background:#e0f2fe;color:#0369a1;font-size:.72rem;padding:.1rem .5rem;border-radius:.4rem;font-weight:700}
 .whoami{display:flex;align-items:center;gap:.5rem;margin-top:.45rem;font-size:.95rem;min-width:0}
 .whoami b{color:var(--dark);overflow-wrap:anywhere}
-.link{background:none;border:none;color:#0369a1;font-size:.78rem;text-decoration:underline}
+.edit{display:inline-flex;align-items:center;gap:.3rem;background:#f0fdfa;color:var(--dark);border:1.5px solid #5eead4;border-radius:2rem;padding:.2rem .75rem;font-size:.78rem;font-weight:700;margin-right:auto}
+.edit:active{background:var(--light);transform:scale(.96)}
+.edit svg{width:.9rem;height:.9rem;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .actions{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem}
 .btn-h{flex:1 1 7rem;background:#f1f5f9;border:1px solid var(--border);padding:.45rem .4rem;font-size:.8rem;border-radius:.45rem;font-weight:700;white-space:nowrap;color:var(--text)}
 .btn-h:active{background:#e2e8f0}
@@ -77,7 +80,9 @@ th{color:var(--muted);background:#f8fafc;position:sticky;top:0;white-space:nowra
 .del{color:var(--danger);background:var(--dbg);border:none;padding:.15rem .5rem;font-size:.75rem;border-radius:.3rem}
 .bar{position:fixed;bottom:0;left:0;right:0;background:#0f172a;color:#fff;padding:.5rem .9rem calc(.5rem + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:.5rem;z-index:99}
 .bar b{color:#2dd4bf;font-size:1.2rem;direction:ltr;display:inline-block}
-.bar span{font-size:.78rem;color:#94a3b8}
+.bar>div{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.bar small{font-size:.72rem;color:#94a3b8}
+.bar .mo b{color:#fbbf24}
 .mb{position:fixed;inset:0;z-index:1000;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:.7rem}
 .mb[hidden]{display:none}
 .modal{background:#fff;border-radius:.9rem;max-width:34rem;width:100%;padding:1rem;max-height:90vh;overflow-y:auto}
@@ -90,7 +95,7 @@ th{color:var(--muted);background:#f8fafc;position:sticky;top:0;white-space:nowra
 .b1,.b2{width:100%;padding:.55rem;border-radius:.45rem;font-weight:700;font-size:.88rem}
 .b1{background:var(--primary);color:#fff;border:none}
 .b2{background:#f1f5f9;color:#334155;border:1px solid var(--border)}
-@media(min-width:768px){.bar{display:none}body{padding-bottom:1rem}}
+
 </style>
 </head>
 <body>
@@ -100,7 +105,7 @@ th{color:var(--muted);background:#f8fafc;position:sticky;top:0;white-space:nowra
   <div class="top"><h1>کارنامه تعرفه من</h1><span class="badge">شخصی</span></div>
   <div class="whoami" id="whoami" hidden>
     <span>👤 پرستار: <b id="whoName"></b></span>
-    <button class="link" onclick="editName()">ویرایش</button>
+    <button class="edit" onclick="editName()"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>ویرایش</button>
   </div>
   <div class="actions">
     <button class="btn-h" onclick="openArchiveModal()">📋 سوابق شیفت‌ها</button>
@@ -181,8 +186,8 @@ th{color:var(--muted);background:#f8fafc;position:sticky;top:0;white-space:nowra
 </div>
 
 <div class="bar">
-  <div>امتیاز نهایی: <b id="mobileFinalScore">۰</b></div>
-  <span id="mobileMath"></span>
+  <div><small>امتیاز نهایی شیفت</small><b id="mobileFinalScore">۰</b></div>
+  <div class="mo" style="align-items:flex-end"><small id="monthLabel">مجموع ماهانه</small><b id="monthTotal">۰</b></div>
 </div>
 
 <div class="mb" id="backupModal" hidden onclick="if(event.target===this)closeBackupModal()">
@@ -224,6 +229,7 @@ const enD = s => String(s).replace(/[۰-۹]/g, d => FA.indexOf(d)).replace(/[٠-
 const pad = n => String(n).padStart(2, '0');
 const $ = id => document.getElementById(id);
 const SHIFTS = { morning: 'صبح', evening: 'عصر', night: 'شب' };
+const MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 const WEEK = ['دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه','شنبه','یکشنبه']; // بر اساس JDN % 7
 
 /* ===== تبدیل دقیق تاریخ شمسی/میلادی (الگوریتم jalaali-js، معتبر برای سال‌های ۱۱۷۸ تا ۱۶۳۳) ===== */
@@ -322,6 +328,7 @@ function renderDate() {
   $('dateMain').textContent = `${wd} ${faD(dateStr(cur))}`;
   $('dateSub').textContent = isToday ? 'امروز' : 'برگشت به امروز (لمس کنید)';
   $('dateBtn').classList.toggle('off', !isToday);
+  updateUI();
 }
 
 function loadFromStorage() {
@@ -415,7 +422,10 @@ function updateUI() {
   $('scoreMathDisplay').textContent = `خام: ${fmt(c.raw)} × ضریب: ${fmt(c.mult)}`;
   $('serviceCountDisplay').textContent = `${fmt(appState.currentEntries.length)} خدمت ثبت شده`;
   $('mobileFinalScore').textContent = fmt(c.final);
-  $('mobileMath').textContent = `خام: ${fmt(c.raw)} | ضریب: ${fmt(c.mult)}`;
+  const mk = cur.jy * 100 + cur.jm;
+  const saved = appState.shiftArchive.reduce((t, s) => { const d = parseDate(s.date); return d && d.jy * 100 + d.jm === mk ? t + s.finalScore : t; }, 0);
+  $('monthLabel').textContent = `مجموع امتیاز ${MONTHS[cur.jm - 1]} ${faD(cur.jy)}`;
+  $('monthTotal').textContent = fmt(+(saved + c.final).toFixed(2));
   const tb = $('entriesTbody');
   tb.innerHTML = appState.currentEntries.length ? appState.currentEntries.map(i => `
     <tr><td style="color:var(--muted);font-size:.75rem">${i.time}</td><td><b>${escapeHtml(i.serviceName)}</b></td>
