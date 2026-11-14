@@ -96,6 +96,24 @@ th{color:var(--muted);background:#f8fafc;position:sticky;top:0;white-space:nowra
 .b1{background:var(--primary);color:#fff;border:none}
 .b2{background:#f1f5f9;color:#334155;border:1px solid var(--border)}
 
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem}
+.cw{text-align:center;font-size:.75rem;font-weight:700;color:var(--muted);padding:.2rem 0}
+.cd{aspect-ratio:1/1.15;min-width:0;border:1px solid #e2e8f0;background:#fff;border-radius:.45rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;font-size:.9rem;padding:0;color:var(--text);overflow:hidden}
+.cd.e{border:none;background:none;pointer-events:none}
+.cd small{font-size:.58rem;font-weight:700;color:var(--dark);line-height:1;max-width:100%}
+.cd.has{background:var(--light);border-color:#5eead4;font-weight:700}
+.cd.tod{outline:2px solid #fbbf24}
+.cd.sel{background:var(--primary);border-color:var(--primary);color:#fff}
+.cd.sel small{color:#fff}
+.cn{display:flex;align-items:center;gap:.4rem;margin-bottom:.5rem}
+.cn .t{flex:1;text-align:center;font-weight:700;color:var(--dark);font-size:1rem}
+.cn .nav{height:2.3rem}
+.dt{margin-top:.7rem;border-top:1px solid #e2e8f0;padding-top:.6rem}
+.sh{border:1px solid var(--border);border-radius:.55rem;padding:.55rem;margin-bottom:.5rem;background:#f8fafc}
+.sh .hd{display:flex;justify-content:space-between;align-items:center;gap:.4rem;flex-wrap:wrap;font-size:.85rem;margin-bottom:.4rem}
+.sh .hd b{color:var(--dark)}
+.sh table{font-size:.8rem}
+.sum{background:#f0fdfa;border-radius:.5rem;padding:.4rem .6rem;font-size:.85rem;font-weight:700;color:var(--dark);margin-bottom:.5rem}
 </style>
 </head>
 <body>
@@ -208,15 +226,16 @@ th{color:var(--muted);background:#f8fafc;position:sticky;top:0;white-space:nowra
 
 <div class="mb" id="archiveModal" hidden onclick="if(event.target===this)closeArchiveModal()">
   <div class="modal">
-    <div class="mh"><h3>سوابق شیفت‌های بسته‌شده</h3><button class="x" onclick="closeArchiveModal()">✕</button></div>
-    <div class="hw" style="max-height:55vh"><table>
-      <thead><tr><th>تاریخ</th><th>شیفت</th><th>تعداد</th><th>خام</th><th>ضریب</th><th>نهایی</th><th>حذف</th></tr></thead>
-      <tbody id="archiveTbody"></tbody>
-    </table></div>
-    <div style="margin-top:.7rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
-      <span id="archiveGrandTotal" style="font-size:.85rem;font-weight:700;color:var(--dark)"></span>
-      <button class="del" onclick="clearAllArchive()">حذف کل سوابق</button>
+    <div class="mh"><h3>سوابق شیفت‌ها (تقویم)</h3><button class="x" onclick="closeArchiveModal()">✕</button></div>
+    <div class="cn">
+      <button class="nav" onclick="archMove(-1)" aria-label="ماه قبل"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div class="t" id="calTitle"></div>
+      <button class="nav" onclick="archMove(1)" aria-label="ماه بعد"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     </div>
+    <div class="sum" id="calSum"></div>
+    <div class="cal" id="calGrid"></div>
+    <div class="dt" id="dayDetail" hidden></div>
+    <div style="margin-top:.7rem;text-align:left"><button class="del" onclick="clearAllArchive()">حذف کل سوابق</button></div>
   </div>
 </div>
 
@@ -484,30 +503,83 @@ function exportToCSV() {
   download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `Nurse_Report_${Date.now()}.csv`);
 }
 
-/* ===== آرشیو ===== */
+/* ===== آرشیو (تقویم) ===== */
+let arch = null, archSel = null;
+const shiftDay = s => { const d = parseDate(s.date); return d ? dateStr(d) : null; };
+
 function openArchiveModal() {
-  const tb = $('archiveTbody');
-  if (!appState.shiftArchive.length) {
-    tb.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:1rem;color:var(--muted)">هیچ شیفت ذخیره‌شده‌ای وجود ندارد.</td></tr>`;
-    $('archiveGrandTotal').textContent = '';
-  } else {
-    let tp = 0, tc = 0;
-    tb.innerHTML = appState.shiftArchive.map(s => {
-      tp += s.finalScore; tc += s.itemsCount;
-      return `<tr><td>${faD(escapeHtml(s.date))}</td><td>${SHIFTS[s.shiftType] || s.shiftType}</td><td>${fmt(s.itemsCount)}</td>
-      <td>${fmt(s.rawScore)}</td><td>${fmt(s.multiplier)}</td><td style="font-weight:700;color:var(--dark)">${fmt(s.finalScore)}</td>
-      <td><button class="del" onclick="deleteArchiveItem(${s.id})">✕</button></td></tr>`;
-    }).join('');
-    $('archiveGrandTotal').textContent = `جمع کل: ${fmt(+tp.toFixed(2))} (تعداد خدمات: ${fmt(tc)})`;
-  }
+  arch = { jy: cur.jy, jm: cur.jm }; archSel = null;
+  renderCalendar();
   $('archiveModal').hidden = false;
 }
 const closeArchiveModal = () => $('archiveModal').hidden = true;
+
+function archMove(d) {
+  let m = arch.jm + d, y = arch.jy;
+  if (m > 12) { m = 1; y++; } else if (m < 1) { m = 12; y--; }
+  if (y < 1178 || y > 1632) return;
+  arch = { jy: y, jm: m }; archSel = null;
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const { jy, jm } = arch;
+  const first = j2d(jy, jm, 1);
+  const next = jm === 12 ? j2d(jy + 1, 1, 1) : j2d(jy, jm + 1, 1);
+  const days = next - first;
+  const offset = mod(first + 2, 7); // شنبه = ستون اول
+  const byDay = {};
+  appState.shiftArchive.forEach(s => { const k = shiftDay(s); if (k) (byDay[k] = byDay[k] || []).push(s); });
+  const t = todayJalali();
+  let monthTotal = 0, monthShifts = 0, html = ['ش','ی','د','س','چ','پ','ج'].map(w => `<div class="cw">${w}</div>`).join('');
+  for (let i = 0; i < offset; i++) html += '<div class="cd e"></div>';
+  for (let d = 1; d <= days; d++) {
+    const k = `${jy}/${pad(jm)}/${pad(d)}`, list = byDay[k] || [];
+    const tot = list.reduce((a, s) => a + s.finalScore, 0);
+    monthTotal += tot; monthShifts += list.length;
+    const cls = ['cd', list.length ? 'has' : '', (t.jy === jy && t.jm === jm && t.jd === d) ? 'tod' : '', archSel === k ? 'sel' : ''].join(' ');
+    html += `<button class="${cls}" onclick="selectDay('${k}')">${fmt(d)}${list.length ? `<small>${fmt(+tot.toFixed(2))}</small>` : ''}</button>`;
+  }
+  $('calGrid').innerHTML = html;
+  $('calTitle').textContent = `${MONTHS[jm - 1]} ${faD(jy)}`;
+  $('calSum').textContent = monthShifts ? `مجموع ماه: ${fmt(+monthTotal.toFixed(2))} امتیاز (${fmt(monthShifts)} شیفت)` : 'در این ماه شیفتی ذخیره نشده است.';
+  renderDayDetail();
+}
+
+function selectDay(k) { archSel = k; renderCalendar(); }
+
+function renderDayDetail() {
+  const box = $('dayDetail');
+  if (!archSel) { box.hidden = true; return; }
+  const d = parseDate(archSel), wd = WEEK[mod(j2d(d.jy, d.jm, d.jd), 7)];
+  const list = appState.shiftArchive.filter(s => shiftDay(s) === archSel);
+  let h = `<div style="font-weight:700;margin-bottom:.5rem">${wd} ${faD(archSel)}</div>`;
+  if (!list.length) h += '<div style="color:var(--muted);font-size:.85rem">در این تاریخ شیفتی ثبت نشده است.</div>';
+  list.forEach(s => {
+    const g = {};
+    (s.entries || []).forEach(e => { const x = g[e.serviceName] = g[e.serviceName] || { n: 0, sum: 0, sc: e.score }; x.n++; x.sum += e.score; });
+    const rows = Object.entries(g).sort((a, b) => b[1].sum - a[1].sum).map(([name, x]) =>
+      `<tr><td>${escapeHtml(name)}</td><td>${fmt(x.n)}</td><td style="direction:ltr">${fmt(+x.sum.toFixed(2))}</td></tr>`).join('');
+    h += `<div class="sh">
+      <div class="hd"><span>شیفت <b>${SHIFTS[s.shiftType] || s.shiftType}</b> | ضریب ${fmt(s.multiplier)}</span>
+      <button class="del" onclick="deleteArchiveItem(${s.id})">حذف شیفت</button></div>
+      <div class="hd" style="margin-bottom:.3rem"><span>خام: ${fmt(s.rawScore)}</span><span>نهایی: <b>${fmt(s.finalScore)}</b></span><span>${fmt(s.itemsCount)} خدمت</span></div>
+      <div class="hw" style="max-height:none"><table><thead><tr><th>گروه عملکردی</th><th>تعداد</th><th>امتیاز</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="3" style="text-align:center;color:var(--muted)">ریز خدمات ثبت نشده است.</td></tr>'}</tbody></table></div>
+    </div>`;
+  });
+  box.innerHTML = h; box.hidden = false;
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
 function deleteArchiveItem(id) {
-  if (confirm('این شیفت از سوابق حذف شود؟')) { appState.shiftArchive = appState.shiftArchive.filter(s => s.id !== id); saveToStorage(); openArchiveModal(); }
+  if (!confirm('این شیفت از سوابق حذف شود؟')) return;
+  appState.shiftArchive = appState.shiftArchive.filter(s => s.id !== id);
+  saveToStorage(); updateUI(); renderCalendar();
 }
 function clearAllArchive() {
-  if (confirm('کل سوابق پاک شود؟')) { appState.shiftArchive = []; saveToStorage(); openArchiveModal(); }
+  if (!confirm('کل سوابق پاک شود؟')) return;
+  appState.shiftArchive = []; saveToStorage(); updateUI(); renderCalendar();
 }
 
 /* ===== نصب PWA ===== */
