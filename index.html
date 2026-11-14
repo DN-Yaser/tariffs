@@ -1,1051 +1,523 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>دفترچه تعرفه و عملکرد شخصی پرستار</title>
-
-    <meta name="theme-color" content="#0d9488">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="تعرفه من">
-    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="./icon.png">
-    <link rel="apple-touch-icon" sizes="512x512" href="./icon.png">
-    <link rel="manifest" href="./manifest.webmanifest">
-
-    <style>
-        @font-face {
-            font-family: 'Shabnam';
-            src: url('shabnam.ttf') format('truetype');
-            font-weight: normal;
-            font-style: normal;
-        }
-        @font-face {
-            font-family: 'Shabnam';
-            src: url('shabnam_bold.ttf') format('truetype');
-            font-weight: bold;
-            font-style: normal;
-        }
-
-        :root {
-            --primary: #0d9488;
-            --primary-dark: #0f766e;
-            --primary-light: #ccfbf1;
-            --accent: #0284c7;
-            --accent-light: #e0f2fe;
-            --success: #16a34a;
-            --danger: #dc2626;
-            --danger-bg: #fee2e2;
-            --bg: #f8fafc;
-            --card-bg: #ffffff;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --border: #cbd5e1;
-            --radius: 12px;
-        }
-
-        * {
-            box-sizing: border-box;
-            font-family: 'Shabnam', system-ui, -apple-system, sans-serif;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation;
-        }
-
-        body {
-            background-color: var(--bg);
-            color: var(--text-main);
-            padding: 8px;
-            padding-bottom: 85px;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        /* هدر اپلیکیشن */
-        header {
-            background: var(--card-bg);
-            padding: 10px 14px;
-            border-radius: var(--radius);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-            border: 1px solid var(--border);
-        }
-
-        .header-title {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .header-title h1 {
-            font-size: 1rem;
-            color: var(--primary-dark);
-            font-weight: bold;
-        }
-
-        .badge-personal {
-            background: #e0f2fe;
-            color: #0369a1;
-            font-size: 0.72rem;
-            padding: 2px 7px;
-            border-radius: 6px;
-            font-weight: bold;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 6px;
-        }
-
-        .btn-header {
-            background: #f1f5f9;
-            color: var(--text-main);
-            border: 1px solid var(--border);
-            padding: 5px 9px;
-            font-size: 0.78rem;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .btn-header:active { background: #e2e8f0; }
-
-        /* باکس اطلاعات شیفت و ضریب */
-        .shift-panel {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 10px 12px;
-            margin-bottom: 8px;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-        }
-
-        .field-group {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-        }
-
-        .field-group label {
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            font-weight: bold;
-        }
-
-        .field-group input,
-        .field-group select {
-            width: 100%;
-            height: 35px;
-            padding: 4px 8px;
-            border: 1.5px solid var(--border);
-            border-radius: 7px;
-            font-size: 0.84rem;
-            background: #fff;
-            color: var(--text-main);
-            outline: none;
-        }
-
-        .field-group input:focus,
-        .field-group select:focus {
-            border-color: var(--primary);
-        }
-
-        .field-group select#shiftMultiplier {
-            background-color: #f0fdf4;
-            border-color: #86efac;
-            color: #15803d;
-            font-weight: bold;
-        }
-
-        /* داشبورد تجمیعی عملکرد شیفت جاری */
-        .live-scorecard {
-            background: linear-gradient(135deg, #0f766e, #0d9488);
-            color: white;
-            border-radius: var(--radius);
-            padding: 12px 14px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
-        }
-
-        .score-info {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .score-info .score-title {
-            font-size: 0.8rem;
-            opacity: 0.9;
-        }
-
-        .score-info .score-main {
-            display: flex;
-            align-items: baseline;
-            gap: 6px;
-        }
-
-        .score-info .score-main .val-final {
-            font-size: 1.9rem;
-            font-weight: 900;
-            line-height: 1;
-            direction: ltr;
-        }
-
-        .score-details-sub {
-            font-size: 0.75rem;
-            opacity: 0.85;
-            direction: ltr;
-            text-align: right;
-        }
-
-        .score-actions {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 6px;
-        }
-
-        .btn-finish-shift {
-            background: #ffffff;
-            color: var(--primary-dark);
-            border: none;
-            padding: 7px 12px;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .btn-finish-shift:active { transform: scale(0.97); }
-
-        .items-count-badge {
-            font-size: 0.72rem;
-            background: rgba(255,255,255,0.2);
-            padding: 2px 8px;
-            border-radius: 12px;
-        }
-
-        /* کارت خدمات و دسته‌بندی‌ها */
-        .card {
-            background: var(--card-bg);
-            border-radius: var(--radius);
-            padding: 10px 12px;
-            margin-bottom: 10px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-            border: 1px solid var(--border);
-        }
-
-        .category-title {
-            font-size: 0.88rem;
-            font-weight: bold;
-            color: #1e293b;
-            padding-bottom: 4px;
-            margin-bottom: 8px;
-            border-bottom: 1.5px solid #e2e8f0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .category-badge {
-            font-size: 0.68rem;
-            color: var(--primary-dark);
-            background: var(--primary-light);
-            padding: 2px 7px;
-            border-radius: 4px;
-            font-weight: bold;
-        }
-
-        .services-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 6px;
-            margin-bottom: 10px;
-        }
-
-        .service-btn {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 9px 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            text-align: right;
-            cursor: pointer;
-            transition: all 0.1s ease;
-            user-select: none;
-        }
-
-        .service-btn:active {
-            transform: scale(0.97);
-            background: #f1f5f9;
-            border-color: var(--primary);
-        }
-
-        .service-btn-triage {
-            border: 1.5px solid #99f6e4;
-            background: #f0fdfa;
-        }
-        .service-btn-triage:active { background: #ccfbf1; }
-
-        .service-btn-triage-counter {
-            border: 2px solid #5eead4;
-            background: #ffffff;
-            grid-column: 1 / -1;
-            box-shadow: 0 1px 3px rgba(13,148,136,0.12);
-        }
-
-        .service-name {
-            font-size: 0.82rem;
-            font-weight: bold;
-            color: var(--text-main);
-            line-height: 1.3;
-        }
-
-        .service-score {
-            background: var(--primary-light);
-            color: var(--primary-dark);
-            font-size: 0.85rem;
-            font-weight: bold;
-            padding: 3px 8px;
-            border-radius: 6px;
-            white-space: nowrap;
-            direction: ltr;
-        }
-
-        /* جدول تاریخچه لاگ شیفت */
-        .history-wrap {
-            overflow-x: auto;
-            max-height: 280px;
-        }
-
-        .history-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.8rem;
-            min-width: 320px;
-        }
-
-        .history-table th, .history-table td {
-            padding: 6px 8px;
-            text-align: right;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .history-table th {
-            color: var(--text-muted);
-            background: #f8fafc;
-            position: sticky;
-            top: 0;
-        }
-
-        .btn-delete-log {
-            color: var(--danger);
-            background: var(--danger-bg);
-            border: none;
-            padding: 2px 7px;
-            font-size: 0.72rem;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        /* نوار چسبان موبایل */
-        .mobile-bar {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: #0f172a;
-            color: white;
-            padding: 8px 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
-            z-index: 99;
-        }
-
-        .mobile-bar-info {
-            font-size: 0.85rem;
-        }
-        .mobile-bar-info b {
-            color: #2dd4bf;
-            font-size: 1.1rem;
-            direction: ltr;
-            display: inline-block;
-        }
-
-        /* مدال‌های پاپ‌آپ (Backup & Archive) */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 1000;
-            background: rgba(15, 23, 42, 0.6);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 12px;
-        }
-        .modal-backdrop[hidden] { display: none; }
-
-        .modal {
-            background: #ffffff;
-            border-radius: 14px;
-            max-width: 440px;
-            width: 100%;
-            padding: 16px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-
-        .modal-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #e2e8f0;
-            padding-bottom: 8px;
-            margin-bottom: 12px;
-        }
-        .modal-head h3 {
-            font-size: 0.95rem;
-            color: var(--primary-dark);
-        }
-
-        .btn-close-modal {
-            background: #f1f5f9;
-            border: none;
-            width: 26px;
-            height: 26px;
-            border-radius: 6px;
-            font-size: 0.9rem;
-            cursor: pointer;
-        }
-
-        .backup-card {
-            border: 1px dashed var(--border);
-            border-radius: 8px;
-            padding: 10px;
-            margin-bottom: 10px;
-            background: #f8fafc;
-        }
-        .backup-card h4 {
-            font-size: 0.82rem;
-            margin-bottom: 4px;
-            color: var(--text-main);
-        }
-        .backup-card p {
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-            line-height: 1.6;
-        }
-
-        .btn-action-primary {
-            width: 100%;
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 8px;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 0.82rem;
-            cursor: pointer;
-            margin-top: 4px;
-        }
-        .btn-action-secondary {
-            width: 100%;
-            background: #f1f5f9;
-            color: #334155;
-            border: 1px solid var(--border);
-            padding: 8px;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 0.82rem;
-            cursor: pointer;
-            margin-top: 4px;
-        }
-
-        @media (max-width: 600px) {
-            .shift-panel { grid-template-columns: 1fr 1fr; }
-        }
-
-        @media (min-width: 768px) {
-            .services-grid { grid-template-columns: repeat(3, 1fr); }
-            .mobile-bar { display: none; }
-            body { padding-bottom: 16px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دفترچه تعرفه و عملکرد شخصی پرستار</title>
+<meta name="theme-color" content="#0d9488">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="تعرفه من">
+<link rel="icon" type="image/png" href="./icon.png">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="preload" href="shabnam.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="shabnam_bold.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face{font-family:'Shabnam';src:url('shabnam.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Shabnam';src:url('shabnam_bold.ttf') format('truetype');font-weight:700;font-display:swap}
+:root{--primary:#0d9488;--dark:#0f766e;--light:#ccfbf1;--danger:#dc2626;--dbg:#fee2e2;--bg:#f8fafc;--text:#0f172a;--muted:#64748b;--border:#cbd5e1;--r:.8rem}
+html{font-size:clamp(13px,3.9vw,16px);-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;font-family:'Shabnam',system-ui,sans-serif;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{background:var(--bg);color:var(--text);padding:.5rem;padding-bottom:calc(4.5rem + env(safe-area-inset-bottom))}
+.container{max-width:900px;margin:0 auto}
+button{cursor:pointer;font-family:inherit}
+.box{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:.7rem .8rem;margin-bottom:.6rem}
+.top{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.top h1{font-size:1.1rem;color:var(--dark)}
+.badge{background:#e0f2fe;color:#0369a1;font-size:.72rem;padding:.1rem .5rem;border-radius:.4rem;font-weight:700}
+.whoami{display:flex;align-items:center;gap:.5rem;margin-top:.45rem;font-size:.95rem;min-width:0}
+.whoami b{color:var(--dark);overflow-wrap:anywhere}
+.link{background:none;border:none;color:#0369a1;font-size:.78rem;text-decoration:underline}
+.actions{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem}
+.btn-h{flex:1 1 7rem;background:#f1f5f9;border:1px solid var(--border);padding:.45rem .4rem;font-size:.8rem;border-radius:.45rem;font-weight:700;white-space:nowrap;color:var(--text)}
+.btn-h:active{background:#e2e8f0}
+.btn-h.install{background:var(--primary);color:#fff;border-color:var(--primary)}
+.panel{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.full{grid-column:1/-1}
+.fg{display:flex;flex-direction:column;gap:.2rem;min-width:0}
+.fg>label{font-size:.78rem;color:var(--muted);font-weight:700}
+.fg input,.fg select{width:100%;height:2.6rem;padding:.2rem .6rem;border:1.5px solid var(--border);border-radius:.5rem;font-size:.95rem;background:#fff;color:var(--text);outline:none}
+.fg input:focus,.fg select:focus{border-color:var(--primary)}
+.fg select.mult{background:#f0fdf4;border-color:#86efac;color:#15803d;font-weight:700;text-align:center;text-align-last:center}
+.namerow{display:flex;gap:.4rem}
+.namerow button{flex:0 0 auto;background:var(--primary);color:#fff;border:none;border-radius:.5rem;padding:0 .9rem;font-weight:700;font-size:.85rem}
+.datebar{display:flex;gap:.4rem;align-items:stretch}
+.nav{flex:0 0 2.8rem;height:2.9rem;border:1.5px solid var(--border);background:#f1f5f9;border-radius:.5rem;display:flex;align-items:center;justify-content:center}
+.nav:active{background:#e2e8f0}
+.nav svg{width:1.2rem;height:1.2rem;stroke:var(--text);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.datetxt{flex:1;min-width:0;border:1.5px solid var(--border);background:#fff;border-radius:.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.35;padding:.1rem}
+.datetxt b{font-size:1rem}
+.datetxt small{font-size:.68rem;color:var(--muted)}
+.datetxt.off{border-color:#fbbf24;background:#fffbeb}
+.score{background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border-radius:var(--r);padding:.8rem .9rem;margin-bottom:.6rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.6rem;box-shadow:0 4px 12px rgba(13,148,136,.25)}
+.score .t{font-size:.85rem;opacity:.92}
+.score .v{font-size:2.1rem;font-weight:700;line-height:1.1}
+.score .v span{font-size:.95rem;font-weight:400}
+.score .m{font-size:.78rem;opacity:.88}
+.sact{display:flex;flex-direction:column;align-items:flex-end;gap:.4rem}
+.cnt{font-size:.75rem;background:rgba(255,255,255,.2);padding:.1rem .55rem;border-radius:1rem}
+.fin{background:#fff;color:var(--dark);border:none;padding:.5rem .8rem;border-radius:.5rem;font-size:.85rem;font-weight:700}
+.fin:active{transform:scale(.97)}
+.cat{font-size:.95rem;font-weight:700;color:#1e293b;padding-bottom:.3rem;margin:.5rem 0;border-bottom:1.5px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:.4rem}
+.cat:first-child{margin-top:0}
+.cbadge{font-size:.7rem;color:var(--dark);background:var(--light);padding:.1rem .5rem;border-radius:.3rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.4rem;margin-bottom:.6rem}
+.sb{background:#fff;border:1px solid var(--border);border-radius:.55rem;padding:.6rem .6rem;display:flex;justify-content:space-between;align-items:center;gap:.4rem;text-align:right;user-select:none;min-width:0}
+.sb:active{transform:scale(.97);background:#f1f5f9;border-color:var(--primary)}
+.sb.tri{border:1.5px solid #99f6e4;background:#f0fdfa}
+.sb.big{grid-column:1/-1;border:2px solid #5eead4;background:#fff}
+.sn{font-size:.88rem;font-weight:700;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.sn small{display:block;font-size:.7rem;font-weight:400;color:var(--muted)}
+.sc{flex:0 0 auto;background:var(--light);color:var(--dark);font-size:.9rem;font-weight:700;padding:.15rem .5rem;border-radius:.4rem;direction:ltr;white-space:nowrap}
+.hw{overflow-x:auto;max-height:280px}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th,td{padding:.4rem .35rem;text-align:right;border-bottom:1px solid var(--border)}
+th{color:var(--muted);background:#f8fafc;position:sticky;top:0;white-space:nowrap}
+.del{color:var(--danger);background:var(--dbg);border:none;padding:.15rem .5rem;font-size:.75rem;border-radius:.3rem}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#0f172a;color:#fff;padding:.5rem .9rem calc(.5rem + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:.5rem;z-index:99}
+.bar b{color:#2dd4bf;font-size:1.2rem;direction:ltr;display:inline-block}
+.bar span{font-size:.78rem;color:#94a3b8}
+.mb{position:fixed;inset:0;z-index:1000;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:.7rem}
+.mb[hidden]{display:none}
+.modal{background:#fff;border-radius:.9rem;max-width:34rem;width:100%;padding:1rem;max-height:90vh;overflow-y:auto}
+.mh{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:.5rem;margin-bottom:.7rem}
+.mh h3{font-size:1rem;color:var(--dark)}
+.x{background:#f1f5f9;border:none;width:2rem;height:2rem;border-radius:.4rem}
+.bc{border:1px dashed var(--border);border-radius:.5rem;padding:.7rem;margin-bottom:.6rem;background:#f8fafc}
+.bc h4{font-size:.9rem;margin-bottom:.2rem}
+.bc p{font-size:.78rem;color:var(--muted);margin-bottom:.5rem;line-height:1.7}
+.b1,.b2{width:100%;padding:.55rem;border-radius:.45rem;font-weight:700;font-size:.88rem}
+.b1{background:var(--primary);color:#fff;border:none}
+.b2{background:#f1f5f9;color:#334155;border:1px solid var(--border)}
+@media(min-width:768px){.bar{display:none}body{padding-bottom:1rem}}
+</style>
 </head>
 <body>
-
 <div class="container">
-    <!-- هدر -->
-    <header>
-        <div class="header-title">
-            <h1>کارنامه تعرفه من</h1>
-            <span class="badge-personal">شخصی</span>
-        </div>
-        <div class="header-actions">
-            <button class="btn-header" onclick="openArchiveModal()">📋 سوابق شیفت‌ها</button>
-            <button class="btn-header" onclick="openBackupModal()">💾 فایل بک‌آپ</button>
-        </div>
-    </header>
 
-    <!-- مشخصات و ضریب شیفت -->
-    <section class="shift-panel" aria-label="تنظیمات شیفت">
-        <div class="field-group">
-            <label for="nurseName">نام پرستار</label>
-            <input type="text" id="nurseName" placeholder="نام خود را وارد کنید..." onchange="saveShiftMeta()">
-        </div>
-        <div class="field-group">
-            <label for="shiftDate">تاریخ شیفت</label>
-            <input type="text" id="shiftDate" onchange="saveShiftMeta()">
-        </div>
-        <div class="field-group">
-            <label for="shiftType">نوع شیفت</label>
-            <select id="shiftType" onchange="saveShiftMeta()">
-                <option value="morning">صبح</option>
-                <option value="evening">عصر</option>
-                <option value="night">شب</option>
-            </select>
-        </div>
-        <div class="field-group">
-            <label for="shiftMultiplier">ضریب شیفت</label>
-            <select id="shiftMultiplier" onchange="onMultiplierChange()">
-                <option value="1">ضریب ۱ (معمولی)</option>
-                <option value="0.8">ضریب ۰.۸</option>
-                <option value="1.5">ضریب ۱.۵ (ویژه / تعطیل)</option>
-            </select>
-        </div>
-    </section>
+<header class="box">
+  <div class="top"><h1>کارنامه تعرفه من</h1><span class="badge">شخصی</span></div>
+  <div class="whoami" id="whoami" hidden>
+    <span>👤 پرستار: <b id="whoName"></b></span>
+    <button class="link" onclick="editName()">ویرایش</button>
+  </div>
+  <div class="actions">
+    <button class="btn-h" onclick="openArchiveModal()">📋 سوابق شیفت‌ها</button>
+    <button class="btn-h" onclick="openBackupModal()">💾 فایل بک‌آپ</button>
+    <button class="btn-h install" id="installBtn" hidden>📲 نصب برنامه</button>
+  </div>
+</header>
 
-    <!-- داشبورد لحظه‌ای شیفت جاری -->
-    <div class="live-scorecard">
-        <div class="score-info">
-            <span class="score-title">مجموع امتیاز نهایی شیفت من</span>
-            <div class="score-main">
-                <span class="val-final" id="finalScoreDisplay">۰</span>
-                <span style="font-size: 0.9rem; font-weight: normal;">امتیاز</span>
-            </div>
-            <div class="score-details-sub" id="scoreMathDisplay">خام: ۰ × ضریب: ۱</div>
-        </div>
-        <div class="score-actions">
-            <span class="items-count-badge" id="serviceCountDisplay">۰ خدمت ثبت شده</span>
-            <button class="btn-finish-shift" onclick="finishCurrentShift()">✓ بستن و ذخیره شیفت</button>
-        </div>
+<section class="box panel" aria-label="تنظیمات شیفت">
+  <div class="fg full" id="nameBox">
+    <label for="nurseName">نام پرستار</label>
+    <div class="namerow">
+      <input type="text" id="nurseName" placeholder="نام خود را وارد کنید..." autocomplete="name" onkeydown="if(event.key==='Enter')saveName()">
+      <button onclick="saveName()">ثبت</button>
     </div>
-
-    <!-- بخش خدمات و تعرفه‌ها -->
-    <div class="card">
-        <!-- ۱. تعرفه تریاژ اورژانس -->
-        <div class="category-title">
-            <span>۱. تعرفه تریاژ اورژانس</span>
-            <span class="category-badge">اولویت اصلی</span>
-        </div>
-        <div class="services-grid" id="triageContainer">
-            <!-- دکمه ویژه تعداد بیمار تریاژ شده (امتیاز 0.3) -->
-            <button class="service-btn service-btn-triage-counter" onclick="addPersonalService('تعداد بیمار تریاژ شده', 0.3)">
-                <div>
-                    <span class="service-name">⚡ تعداد بیمار تریاژ شده (غربالگری اولیه)</span>
-                    <div style="font-size:0.68rem; color:var(--text-muted); margin-top:2px;">ثبت به ازای هر بیمار تریاژ شده</div>
-                </div>
-                <span class="service-score">+0.3</span>
-            </button>
-        </div>
-
-        <!-- ۲. اتاق عمل اورژانس -->
-        <div class="category-title" style="margin-top: 6px;">۲. اتاق عمل اورژانس / سرپایی</div>
-        <div class="services-grid" id="orContainer"></div>
-
-        <!-- ۳. گروه‌های مراقبتی تحت‌نظر -->
-        <div class="category-title">۳. گروه‌های مراقبتی تحت‌نظر</div>
-        <div class="services-grid" id="careContainer"></div>
-
-        <!-- ۴. اعزام و انتقال -->
-        <div class="category-title">۴. اعزام و انتقال بیمار</div>
-        <div class="services-grid" id="escortContainer"></div>
+  </div>
+  <div class="fg full">
+    <label>تاریخ شیفت</label>
+    <div class="datebar">
+      <button class="nav" onclick="moveDate(-1)" aria-label="روز قبل"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="datetxt" id="dateBtn" onclick="goToday()"><b id="dateMain"></b><small id="dateSub"></small></button>
+      <button class="nav" onclick="moveDate(1)" aria-label="روز بعد"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     </div>
+  </div>
+  <div class="fg">
+    <label for="shiftType">نوع شیفت</label>
+    <select id="shiftType" onchange="saveShiftMeta()">
+      <option value="morning">صبح</option>
+      <option value="evening">عصر</option>
+      <option value="night">شب</option>
+    </select>
+  </div>
+  <div class="fg">
+    <label for="shiftMultiplier">ضریب شیفت</label>
+    <select id="shiftMultiplier" class="mult" onchange="saveShiftMeta()">
+      <option value="1">۱</option>
+      <option value="0.8">۰٫۸</option>
+      <option value="1.5">۱٫۵</option>
+    </select>
+  </div>
+</section>
 
-    <!-- جدول خدمات ثبت‌شده در این شیفت -->
-    <div class="card">
-        <div class="category-title" style="border:none; margin-bottom: 2px;">
-            <span>ریز خدمات ثبت‌شده در شیفت جاری</span>
-            <button class="btn-delete-log" onclick="clearCurrentEntries()">پاکسازی شیفت فعلی</button>
-        </div>
-        <div class="history-wrap">
-            <table class="history-table">
-                <thead>
-                    <tr>
-                        <th>زمان</th>
-                        <th>خدمت ثبتی</th>
-                        <th>امتیاز</th>
-                        <th>عملیات</th>
-                    </tr>
-                </thead>
-                <tbody id="entriesTbody"></tbody>
-            </table>
-        </div>
-    </div>
+<div class="score">
+  <div>
+    <div class="t">مجموع امتیاز نهایی شیفت من</div>
+    <div class="v"><b id="finalScoreDisplay">۰</b> <span>امتیاز</span></div>
+    <div class="m" id="scoreMathDisplay"></div>
+  </div>
+  <div class="sact">
+    <span class="cnt" id="serviceCountDisplay"></span>
+    <button class="fin" onclick="finishCurrentShift()">✓ بستن و ذخیره شیفت</button>
+  </div>
 </div>
 
-<!-- نوار چسبان پایین مخصوص موبایل -->
-<div class="mobile-bar">
-    <div class="mobile-bar-info">
-        امتیاز نهایی: <b id="mobileFinalScore">۰</b>
-    </div>
-    <span style="font-size: 0.72rem; color: #94a3b8;" id="mobileMath">خام: ۰ | ضریب: ۱</span>
+<div class="box">
+  <div class="cat"><span>۱. تعرفه تریاژ اورژانس</span><span class="cbadge">اولویت اصلی</span></div>
+  <div class="grid" id="triageContainer">
+    <button class="sb big" onclick="addPersonalService('تعداد بیمار تریاژ شده', 0.3)">
+      <span class="sn">⚡ تعداد بیمار تریاژ شده (غربالگری اولیه)<small>ثبت به ازای هر بیمار تریاژ شده</small></span>
+      <span class="sc">+۰٫۳</span>
+    </button>
+  </div>
+  <div class="cat">۲. اتاق عمل اورژانس / سرپایی</div>
+  <div class="grid" id="orContainer"></div>
+  <div class="cat">۳. گروه‌های مراقبتی تحت‌نظر</div>
+  <div class="grid" id="careContainer"></div>
+  <div class="cat">۴. اعزام و انتقال بیمار</div>
+  <div class="grid" id="escortContainer"></div>
 </div>
 
-<!-- مدال پشتیبان‌گیری و بازیابی فایل (Backup / Restore) -->
-<div class="modal-backdrop" id="backupModal" hidden onclick="if(event.target===this) closeBackupModal()">
-    <div class="modal">
-        <div class="modal-head">
-            <h3>پشتیبان‌گیری و بازیابی داده‌ها</h3>
-            <button class="btn-close-modal" onclick="closeBackupModal()">✕</button>
-        </div>
-
-        <div class="backup-card">
-            <h4>خروجی فایل بک‌آپ (Export)</h4>
-            <p>تمامی سوابق گذشته، شیفت‌های آرشیوشده و شیفت جاری در یک فایل دانلود می‌شود تا در صورت ریست شدن مرورگر داده‌هایتان از دست نرود.</p>
-            <button class="btn-action-primary" onclick="exportBackupFile()">📥 دانلود فایل پشتیبان (JSON)</button>
-        </div>
-
-        <div class="backup-card">
-            <h4>بازیابی فایل بک‌آپ (Import)</h4>
-            <p>فایل بک‌آپ قبلی خود را انتخاب کنید تا تمامی اطلاعات به نرم‌افزار بازگردانده شوند.</p>
-            <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="handleImportFile(event)">
-            <button class="btn-action-secondary" onclick="document.getElementById('importFileInput').click()">📂 انتخاب و بازیابی فایل</button>
-        </div>
-
-        <div class="backup-card" style="border-style: solid;">
-            <h4>خروجی اکسل / CSV</h4>
-            <p>دریافت گزارش تفکیکی کل شیفت‌های شما مناسب جهت تحویل به مترون یا واحد تعرفه.</p>
-            <button class="btn-action-secondary" onclick="exportToCSV()">📊 خروجی جدول اکسل (CSV)</button>
-        </div>
-    </div>
+<div class="box">
+  <div class="cat" style="border:none"><span>ریز خدمات شیفت جاری</span><button class="del" onclick="clearCurrentEntries()">پاکسازی</button></div>
+  <div class="hw"><table>
+    <thead><tr><th>زمان</th><th>خدمت</th><th>امتیاز</th><th></th></tr></thead>
+    <tbody id="entriesTbody"></tbody>
+  </table></div>
+</div>
 </div>
 
-<!-- مدال سوابق شیفت‌های گذشته (Archive) -->
-<div class="modal-backdrop" id="archiveModal" hidden onclick="if(event.target===this) closeArchiveModal()">
-    <div class="modal" style="max-width: 550px;">
-        <div class="modal-head">
-            <h3>سوابق شیفت‌های بسته‌شده</h3>
-            <button class="btn-close-modal" onclick="closeArchiveModal()">✕</button>
-        </div>
-        <div class="history-wrap" style="max-height: 380px;">
-            <table class="history-table">
-                <thead>
-                    <tr>
-                        <th>تاریخ</th>
-                        <th>شیفت</th>
-                        <th>تعداد</th>
-                        <th>خام</th>
-                        <th>ضریب</th>
-                        <th>نهایی</th>
-                        <th>حذف</th>
-                    </tr>
-                </thead>
-                <tbody id="archiveTbody"></tbody>
-            </table>
-        </div>
-        <div style="margin-top: 12px; display:flex; justify-content:space-between; align-items:center;">
-            <span id="archiveGrandTotal" style="font-size:0.82rem; font-weight:bold; color:var(--primary-dark);"></span>
-            <button class="btn-delete-log" onclick="clearAllArchive()">حذف کل سوابق</button>
-        </div>
+<div class="bar">
+  <div>امتیاز نهایی: <b id="mobileFinalScore">۰</b></div>
+  <span id="mobileMath"></span>
+</div>
+
+<div class="mb" id="backupModal" hidden onclick="if(event.target===this)closeBackupModal()">
+  <div class="modal">
+    <div class="mh"><h3>پشتیبان‌گیری و بازیابی</h3><button class="x" onclick="closeBackupModal()">✕</button></div>
+    <div class="bc"><h4>خروجی بک‌آپ (Export)</h4>
+      <p>تمام سوابق و شیفت جاری در یک فایل JSON ذخیره می‌شود.</p>
+      <button class="b1" onclick="exportBackupFile()">📥 دانلود فایل پشتیبان</button></div>
+    <div class="bc"><h4>بازیابی بک‌آپ (Import)</h4>
+      <p>فایل بک‌آپ قبلی را انتخاب کنید تا اطلاعات بازگردانده شود.</p>
+      <input type="file" id="importFileInput" style="display:none" onchange="handleImportFile(event)">
+      <button class="b2" onclick="document.getElementById('importFileInput').click()">📂 انتخاب و بازیابی فایل</button></div>
+    <div class="bc" style="border-style:solid"><h4>خروجی اکسل / CSV</h4>
+      <p>گزارش تفکیکی همه شیفت‌ها.</p>
+      <button class="b2" onclick="exportToCSV()">📊 خروجی CSV</button></div>
+  </div>
+</div>
+
+<div class="mb" id="archiveModal" hidden onclick="if(event.target===this)closeArchiveModal()">
+  <div class="modal">
+    <div class="mh"><h3>سوابق شیفت‌های بسته‌شده</h3><button class="x" onclick="closeArchiveModal()">✕</button></div>
+    <div class="hw" style="max-height:55vh"><table>
+      <thead><tr><th>تاریخ</th><th>شیفت</th><th>تعداد</th><th>خام</th><th>ضریب</th><th>نهایی</th><th>حذف</th></tr></thead>
+      <tbody id="archiveTbody"></tbody>
+    </table></div>
+    <div style="margin-top:.7rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
+      <span id="archiveGrandTotal" style="font-size:.85rem;font-weight:700;color:var(--dark)"></span>
+      <button class="del" onclick="clearAllArchive()">حذف کل سوابق</button>
     </div>
+  </div>
 </div>
 
 <script>
-    // کلیدهای پایدار حافظه نرم‌افزار
-    const DB_PERSONAL_DATA = 'nurse_personal_data_v1';
+const DB = 'nurse_personal_data_v1';
+const FA = '۰۱۲۳۴۵۶۷۸۹';
+const faD = s => String(s).replace(/\d/g, d => FA[d]);
+const fmt = n => faD(n).replace('.', '٫');
+const enD = s => String(s).replace(/[۰-۹]/g, d => FA.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const pad = n => String(n).padStart(2, '0');
+const $ = id => document.getElementById(id);
+const SHIFTS = { morning: 'صبح', evening: 'عصر', night: 'شب' };
+const WEEK = ['دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه','شنبه','یکشنبه']; // بر اساس JDN % 7
 
-    // لیست کامل تعرفه‌ها بر اساس ساختار اورژانس
-    const personalServices = {
-        triage: [
-            { name: 'تریاژ سطح 1', score: 11 },
-            { name: 'تریاژ سطح 2', score: 8 },
-            { name: 'تریاژ سطح 3', score: 3.5 },
-            { name: 'تریاژ سطح 4', score: 1.5 }
-        ],
-        or: [
-            { name: 'بیمار در اتاق عمل اورژانس / سرپایی', score: 1.5 }
-        ],
-        care: [
-            { name: 'گروه مراقبتی 1', score: 1.7 },
-            { name: 'گروه مراقبتی 2', score: 2.3 },
-            { name: 'گروه مراقبتی 3', score: 3 },
-            { name: 'گروه مراقبتی 4', score: 3.7 },
-            { name: 'گروه مراقبتی 5', score: 6.5 },
-            { name: 'گروه مراقبتی 6', score: 13 }
-        ],
-        escort: [
-            { name: 'اعزام و انتقال (به ازاء هر ۱ ساعت)', score: 4.8 },
-            { name: 'اعزام و انتقال (هر ۱ ساعت اضافه)', score: 2.4 }
-        ]
-    };
+/* ===== تبدیل دقیق تاریخ شمسی/میلادی (الگوریتم jalaali-js، معتبر برای سال‌های ۱۱۷۸ تا ۱۶۳۳) ===== */
+const div = (a, b) => ~~(a / b), mod = (a, b) => a - ~~(a / b) * b;
+const BRK = [-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+function g2d(gy, gm, gd) {
+  let d = div((gy + div(gm - 8, 6) + 100100) * 1461, 4) + div(153 * mod(gm + 9, 12) + 2, 5) + gd - 34840408;
+  return d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
+}
+function d2g(jdn) {
+  let j = 4 * jdn + 139361631;
+  j += div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+  const i = div(mod(j, 1461), 4) * 5 + 308;
+  const gd = div(mod(i, 153), 5) + 1, gm = mod(div(i, 153), 12) + 1;
+  return { gy: div(j, 1461) - 100100 + div(8 - gm, 6), gm, gd };
+}
+function jalCal(jy) {
+  const bl = BRK.length, gy = jy + 621;
+  let leapJ = -14, jp = BRK[0], jm, jump, n, i;
+  if (jy < jp || jy >= BRK[bl - 1]) throw new Error('سال نامعتبر');
+  for (i = 1; i < bl; i++) {
+    jm = BRK[i]; jump = jm - jp;
+    if (jy < jm) break;
+    leapJ += div(jump, 33) * 8 + div(mod(jump, 33), 4);
+    jp = jm;
+  }
+  n = jy - jp;
+  leapJ += div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+  if (mod(jump, 33) === 4 && jump - n === 4) leapJ++;
+  const leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
+  const march = 20 + leapJ - leapG;
+  if (jump - n < 6) n = n - jump + div(jump + 4, 33) * 33;
+  let leap = mod(mod(n + 1, 33) - 1, 4);
+  if (leap === -1) leap = 4;
+  return { leap, gy, march };
+}
+function j2d(jy, jm, jd) {
+  const r = jalCal(jy);
+  return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1;
+}
+function d2j(jdn) {
+  const gy = d2g(jdn).gy;
+  let jy = gy - 621, r = jalCal(jy), k = jdn - g2d(gy, 3, r.march), jm, jd;
+  if (k >= 0) {
+    if (k <= 185) return { jy, jm: 1 + div(k, 31), jd: mod(k, 31) + 1 };
+    k -= 186;
+  } else { jy--; k += 179; if (r.leap === 1) k++; }
+  return { jy, jm: 7 + div(k, 30), jd: mod(k, 30) + 1 };
+}
+/* ======================================================================================== */
 
-    // ساختار اصلی داده‌ها
-    let appState = {
-        nurseName: '',
-        shiftDate: '',
-        shiftType: 'morning',
-        shiftMultiplier: 1.0,
-        currentEntries: [], // رکوردهای شیفت حاضر
-        shiftArchive: []    // شیفت‌های قبلی بسته‌شده
-    };
+const personalServices = {
+  triage: [['تریاژ سطح 1', 11], ['تریاژ سطح 2', 8], ['تریاژ سطح 3', 3.5], ['تریاژ سطح 4', 1.5]],
+  or: [['بیمار در اتاق عمل اورژانس / سرپایی', 1.5]],
+  care: [['گروه مراقبتی 1', 1.7], ['گروه مراقبتی 2', 2.3], ['گروه مراقبتی 3', 3], ['گروه مراقبتی 4', 3.7], ['گروه مراقبتی 5', 6.5], ['گروه مراقبتی 6', 13]],
+  escort: [['اعزام و انتقال (به ازاء هر ۱ ساعت)', 4.8], ['اعزام و انتقال (هر ۱ ساعت اضافه)', 2.4]]
+};
 
-    function init() {
-        loadFromStorage();
-        if (!appState.shiftDate) {
-            appState.shiftDate = getCurrentJalaliDate();
-        }
-        applyMetaToInputs();
-        renderServicesList();
-        updateUI();
-    }
+let appState = { nurseName: '', shiftDate: '', shiftType: 'morning', shiftMultiplier: 1, currentEntries: [], shiftArchive: [] };
+let cur = null; // {jy,jm,jd}
 
-    // محاسبه هوشمند تاریخ شمسی (با لحاظ شیفت شب بعد از نیمه‌شب تا ۷:۳۰ صبح)
-    function getShiftDateBase() {
-        const now = new Date();
-        if (now.getHours() < 7 || (now.getHours() === 7 && now.getMinutes() < 30)) {
-            now.setDate(now.getDate() - 1);
-        }
-        return now;
-    }
+function todayJalali() {
+  const now = new Date();
+  // شیفت شب: بین نیمه‌شب تا ۷:۳۰ صبح، تاریخ روز قبل ثبت می‌شود
+  if (now.getHours() < 7 || (now.getHours() === 7 && now.getMinutes() < 30)) now.setDate(now.getDate() - 1);
+  return d2j(g2d(now.getFullYear(), now.getMonth() + 1, now.getDate()));
+}
+function parseDate(s) {
+  const m = enD(s || '').match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+  return m ? { jy: +m[1], jm: +m[2], jd: +m[3] } : null;
+}
+const dateStr = d => `${d.jy}/${pad(d.jm)}/${pad(d.jd)}`;
+const sameDate = (a, b) => a.jy === b.jy && a.jm === b.jm && a.jd === b.jd;
 
-    function getCurrentJalaliDate() {
-        const parts = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {
-            year: 'numeric', month: '2-digit', day: '2-digit'
-        }).formatToParts(getShiftDateBase());
-        const values = {};
-        parts.forEach(p => { if (p.type !== 'literal') values[p.type] = p.value; });
-        const latinDate = `${values.year}/${values.month}/${values.day}`;
-        return latinDate.replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
-    }
+function init() {
+  loadFromStorage();
+  const saved = parseDate(appState.shiftDate);
+  // اگر شیفت نیمه‌کاره دارد، همان تاریخ؛ وگرنه تاریخ امروز گوشی
+  cur = (appState.currentEntries.length && saved) ? saved : todayJalali();
+  appState.shiftDate = dateStr(cur);
+  applyMetaToInputs();
+  renderServicesList();
+  updateUI();
+}
 
-    function loadFromStorage() {
-        try {
-            const raw = localStorage.getItem(DB_PERSONAL_DATA);
-            if (raw) {
-                const parsed = JSON.parse(raw);
-                appState = { ...appState, ...parsed };
-            }
-        } catch (e) {
-            console.error('خطا در بارگزاری حافظه:', e);
-        }
-    }
+function moveDate(delta) {
+  try { cur = d2j(j2d(cur.jy, cur.jm, cur.jd) + delta); } catch (e) { return; }
+  appState.shiftDate = dateStr(cur);
+  saveToStorage(); renderDate();
+}
+function goToday() { cur = todayJalali(); appState.shiftDate = dateStr(cur); saveToStorage(); renderDate(); }
 
-    function saveToStorage() {
-        try {
-            localStorage.setItem(DB_PERSONAL_DATA, JSON.stringify(appState));
-        } catch (e) {
-            console.error('خطا در ذخیره‌سازی داده‌ها:', e);
-        }
-    }
+function renderDate() {
+  const wd = WEEK[mod(j2d(cur.jy, cur.jm, cur.jd), 7)];
+  const isToday = sameDate(cur, todayJalali());
+  $('dateMain').textContent = `${wd} ${faD(dateStr(cur))}`;
+  $('dateSub').textContent = isToday ? 'امروز' : 'برگشت به امروز (لمس کنید)';
+  $('dateBtn').classList.toggle('off', !isToday);
+}
 
-    function applyMetaToInputs() {
-        document.getElementById('nurseName').value = appState.nurseName || '';
-        document.getElementById('shiftDate').value = appState.shiftDate || getCurrentJalaliDate();
-        document.getElementById('shiftType').value = appState.shiftType || 'morning';
-        document.getElementById('shiftMultiplier').value = String(appState.shiftMultiplier ?? '1');
-    }
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem(DB);
+    if (raw) appState = { ...appState, ...JSON.parse(raw) };
+  } catch (e) { console.error(e); }
+}
+function saveToStorage() {
+  try { localStorage.setItem(DB, JSON.stringify(appState)); } catch (e) { console.error(e); }
+}
 
-    function saveShiftMeta() {
-        appState.nurseName = document.getElementById('nurseName').value.trim();
-        appState.shiftDate = document.getElementById('shiftDate').value.trim();
-        appState.shiftType = document.getElementById('shiftType').value;
-        appState.shiftMultiplier = parseFloat(document.getElementById('shiftMultiplier').value) || 1.0;
-        saveToStorage();
-        updateUI();
-    }
+function renderName() {
+  const has = !!appState.nurseName;
+  $('whoami').hidden = !has;
+  $('nameBox').hidden = has;
+  $('whoName').textContent = appState.nurseName;
+}
+function saveName() {
+  appState.nurseName = $('nurseName').value.trim();
+  saveToStorage(); renderName();
+}
+function editName() {
+  $('nurseName').value = appState.nurseName;
+  $('whoami').hidden = true; $('nameBox').hidden = false;
+  $('nurseName').focus();
+}
 
-    function onMultiplierChange() {
-        saveShiftMeta();
-    }
+function applyMetaToInputs() {
+  $('nurseName').value = appState.nurseName || '';
+  $('shiftType').value = appState.shiftType || 'morning';
+  $('shiftMultiplier').value = String(appState.shiftMultiplier ?? '1');
+  renderName(); renderDate();
+}
+function saveShiftMeta() {
+  appState.shiftType = $('shiftType').value;
+  appState.shiftMultiplier = parseFloat($('shiftMultiplier').value) || 1;
+  saveToStorage(); updateUI();
+}
 
-    // افزودن خدمت
-    function addPersonalService(serviceName, score) {
-        const entry = {
-            id: Date.now() + Math.random(),
-            serviceName: serviceName,
-            score: score,
-            time: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
-        };
-        appState.currentEntries.unshift(entry);
-        saveToStorage();
-        updateUI();
+function addPersonalService(name, score) {
+  appState.currentEntries.unshift({
+    id: Date.now() + Math.random(), serviceName: name, score,
+    time: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
+  });
+  saveToStorage(); updateUI();
+  if (navigator.vibrate) try { navigator.vibrate(25); } catch (e) {}
+}
+function deleteEntry(id) {
+  appState.currentEntries = appState.currentEntries.filter(i => i.id !== id);
+  saveToStorage(); updateUI();
+}
+function clearCurrentEntries() {
+  if (!appState.currentEntries.length) return;
+  if (confirm('تمام رکوردهای این شیفت حذف شوند؟')) { appState.currentEntries = []; saveToStorage(); updateUI(); }
+}
 
-        if (navigator.vibrate) {
-            try { navigator.vibrate(25); } catch(err){}
-        }
-    }
+const calc = () => {
+  const raw = +appState.currentEntries.reduce((s, i) => s + i.score, 0).toFixed(2);
+  const mult = parseFloat(appState.shiftMultiplier) || 1;
+  return { raw, mult, final: +(raw * mult).toFixed(2) };
+};
 
-    function deleteEntry(id) {
-        appState.currentEntries = appState.currentEntries.filter(item => item.id !== id);
-        saveToStorage();
-        updateUI();
-    }
+function finishCurrentShift() {
+  if (!appState.currentEntries.length) { alert('هیچ خدمتی برای این شیفت ثبت نشده است.'); return; }
+  const c = calc();
+  if (!confirm(`شیفت با امتیاز خام ${fmt(c.raw)} و امتیاز نهایی ${fmt(c.final)} بسته و ذخیره شود؟`)) return;
+  appState.shiftArchive.unshift({
+    id: Date.now(), date: appState.shiftDate, shiftType: appState.shiftType, multiplier: c.mult,
+    itemsCount: appState.currentEntries.length, rawScore: c.raw, finalScore: c.final, entries: [...appState.currentEntries]
+  });
+  appState.currentEntries = [];
+  saveToStorage(); updateUI();
+  alert('شیفت با موفقیت ذخیره شد.');
+}
 
-    function clearCurrentEntries() {
-        if (appState.currentEntries.length === 0) return;
-        if (confirm('آیا مایلید تمام رکوردهای ثبت‌شده در این شیفت حذف شوند؟')) {
-            appState.currentEntries = [];
-            saveToStorage();
-            updateUI();
-        }
-    }
+function renderServicesList() {
+  const make = (list, id, tri) => {
+    const html = list.map(([n, s]) => `<button class="sb ${tri ? 'tri' : ''}" onclick="addPersonalService('${n}', ${s})"><span class="sn">${n}</span><span class="sc">+${fmt(s)}</span></button>`).join('');
+    if (tri) $(id).insertAdjacentHTML('beforeend', html); else $(id).innerHTML = html;
+  };
+  make(personalServices.triage, 'triageContainer', true);
+  make(personalServices.or, 'orContainer');
+  make(personalServices.care, 'careContainer');
+  make(personalServices.escort, 'escortContainer');
+}
 
-    // اتمام و انتقال شیفت جاری به سوابق (آرشیو)
-    function finishCurrentShift() {
-        if (appState.currentEntries.length === 0) {
-            alert('هیچ خدمتی برای این شیفت ثبت نشده است.');
-            return;
-        }
+function updateUI() {
+  const c = calc();
+  $('finalScoreDisplay').textContent = fmt(c.final);
+  $('scoreMathDisplay').textContent = `خام: ${fmt(c.raw)} × ضریب: ${fmt(c.mult)}`;
+  $('serviceCountDisplay').textContent = `${fmt(appState.currentEntries.length)} خدمت ثبت شده`;
+  $('mobileFinalScore').textContent = fmt(c.final);
+  $('mobileMath').textContent = `خام: ${fmt(c.raw)} | ضریب: ${fmt(c.mult)}`;
+  const tb = $('entriesTbody');
+  tb.innerHTML = appState.currentEntries.length ? appState.currentEntries.map(i => `
+    <tr><td style="color:var(--muted);font-size:.75rem">${i.time}</td><td><b>${escapeHtml(i.serviceName)}</b></td>
+    <td style="direction:ltr;font-weight:700;color:var(--dark)">+${fmt(i.score)}</td>
+    <td><button class="del" onclick="deleteEntry(${i.id})">حذف</button></td></tr>`).join('')
+    : `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:1rem">هنوز خدمتی ثبت نشده است.</td></tr>`;
+}
 
-        const rawScore = +(appState.currentEntries.reduce((sum, item) => sum + item.score, 0)).toFixed(2);
-        const mult = parseFloat(appState.shiftMultiplier) || 1.0;
-        const finalScore = +(rawScore * mult).toFixed(2);
+const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-        const shiftRecord = {
-            id: Date.now(),
-            date: appState.shiftDate,
-            shiftType: appState.shiftType,
-            multiplier: mult,
-            itemsCount: appState.currentEntries.length,
-            rawScore: rawScore,
-            finalScore: finalScore,
-            entries: [...appState.currentEntries]
-        };
+/* ===== بک‌آپ ===== */
+const openBackupModal = () => $('backupModal').hidden = false;
+const closeBackupModal = () => $('backupModal').hidden = true;
 
-        if (confirm(`شیفت با امتیاز خام ${rawScore} و امتیاز نهایی ${finalScore} بسته و در سوابق ذخیره شود؟`)) {
-            appState.shiftArchive.unshift(shiftRecord);
-            appState.currentEntries = [];
-            saveToStorage();
-            updateUI();
-            alert('شیفت شما با موفقیت ذخیره شد.');
-        }
-    }
+function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
 
-    function renderServicesList() {
-        const createBtns = (list, containerId, isTriage = false) => {
-            const el = document.getElementById(containerId);
-            const html = list.map(item => `
-                <button class="service-btn ${isTriage ? 'service-btn-triage' : ''}" onclick="addPersonalService('${item.name}', ${item.score})">
-                    <span class="service-name">${item.name}</span>
-                    <span class="service-score">+${item.score}</span>
-                </button>
-            `).join('');
-            if (isTriage) {
-                el.innerHTML += html; // نگه داشتن دکمه 0.3 در صدر
-            } else {
-                el.innerHTML = html;
-            }
-        };
+function exportBackupFile() {
+  const data = { appName: 'NursePersonalTariff', version: '2.0', exportedAt: new Date().toISOString(), data: appState };
+  download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `Nurse_Backup_${(appState.shiftDate || 'backup').replace(/\//g, '-')}.json`);
+}
 
-        createBtns(personalServices.triage, 'triageContainer', true);
-        createBtns(personalServices.or, 'orContainer');
-        createBtns(personalServices.care, 'careContainer');
-        createBtns(personalServices.escort, 'escortContainer');
-    }
+function handleImportFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const obj = JSON.parse(String(e.target.result).replace(/^\uFEFF/, ''));
+      const d = (obj && obj.data) ? obj.data : obj;
+      if (!d || !Array.isArray(d.shiftArchive)) { alert('ساختار فایل پشتیبان نامعتبر است.'); return; }
+      if (!confirm('فایل پشتیبان معتبر است. اطلاعات فعلی با این فایل جایگزین شود؟')) return;
+      appState = { nurseName: '', shiftDate: '', shiftType: 'morning', shiftMultiplier: 1, currentEntries: [], shiftArchive: [], ...d };
+      if (!Array.isArray(appState.currentEntries)) appState.currentEntries = [];
+      cur = (appState.currentEntries.length && parseDate(appState.shiftDate)) || todayJalali();
+      appState.shiftDate = dateStr(cur);
+      saveToStorage(); applyMetaToInputs(); updateUI(); closeBackupModal();
+      alert('اطلاعات با موفقیت بازیابی شد.');
+    } catch (err) { alert('فایل انتخابی معتبر نیست.'); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
 
-    function updateUI() {
-        const rawScore = +(appState.currentEntries.reduce((sum, item) => sum + item.score, 0)).toFixed(2);
-        const mult = parseFloat(appState.shiftMultiplier) || 1.0;
-        const finalScore = +(rawScore * mult).toFixed(2);
+function exportToCSV() {
+  if (!appState.shiftArchive.length) { alert('شیفت آرشیوشده‌ای وجود ندارد.'); return; }
+  let csv = '\uFEFFتاریخ,نوع شیفت,تعداد خدمات,امتیاز خام,ضریب شیفت,امتیاز نهایی\n';
+  appState.shiftArchive.forEach(s => {
+    csv += [`"${s.date}"`, `"${SHIFTS[s.shiftType] || s.shiftType}"`, s.itemsCount, s.rawScore, s.multiplier, s.finalScore].join(',') + '\n';
+  });
+  download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `Nurse_Report_${Date.now()}.csv`);
+}
 
-        document.getElementById('finalScoreDisplay').textContent = finalScore;
-        document.getElementById('scoreMathDisplay').textContent = `خام: ${rawScore} × ضریب: ${mult}`;
-        document.getElementById('serviceCountDisplay').textContent = `${appState.currentEntries.length} خدمت ثبت شده`;
+/* ===== آرشیو ===== */
+function openArchiveModal() {
+  const tb = $('archiveTbody');
+  if (!appState.shiftArchive.length) {
+    tb.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:1rem;color:var(--muted)">هیچ شیفت ذخیره‌شده‌ای وجود ندارد.</td></tr>`;
+    $('archiveGrandTotal').textContent = '';
+  } else {
+    let tp = 0, tc = 0;
+    tb.innerHTML = appState.shiftArchive.map(s => {
+      tp += s.finalScore; tc += s.itemsCount;
+      return `<tr><td>${faD(escapeHtml(s.date))}</td><td>${SHIFTS[s.shiftType] || s.shiftType}</td><td>${fmt(s.itemsCount)}</td>
+      <td>${fmt(s.rawScore)}</td><td>${fmt(s.multiplier)}</td><td style="font-weight:700;color:var(--dark)">${fmt(s.finalScore)}</td>
+      <td><button class="del" onclick="deleteArchiveItem(${s.id})">✕</button></td></tr>`;
+    }).join('');
+    $('archiveGrandTotal').textContent = `جمع کل: ${fmt(+tp.toFixed(2))} (تعداد خدمات: ${fmt(tc)})`;
+  }
+  $('archiveModal').hidden = false;
+}
+const closeArchiveModal = () => $('archiveModal').hidden = true;
+function deleteArchiveItem(id) {
+  if (confirm('این شیفت از سوابق حذف شود؟')) { appState.shiftArchive = appState.shiftArchive.filter(s => s.id !== id); saveToStorage(); openArchiveModal(); }
+}
+function clearAllArchive() {
+  if (confirm('کل سوابق پاک شود؟')) { appState.shiftArchive = []; saveToStorage(); openArchiveModal(); }
+}
 
-        // موبایل بار
-        document.getElementById('mobileFinalScore').textContent = finalScore;
-        document.getElementById('mobileMath').textContent = `خام: ${rawScore} | ضریب: ${mult}`;
+/* ===== نصب PWA ===== */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('installBtn').hidden = false; });
+$('installBtn').onclick = async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null; $('installBtn').hidden = true;
+};
+window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
+// با برگشتن به برنامه (مثلاً صبح روز بعد) تاریخ امروز دوباره بررسی شود
+document.addEventListener('visibilitychange', () => { if (!document.hidden) renderDate(); });
 
-        // جدول اقلام
-        const tbody = document.getElementById('entriesTbody');
-        if (appState.currentEntries.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:16px;">هنوز خدمتی در این شیفت ثبت نشده است.</td></tr>`;
-        } else {
-            tbody.innerHTML = appState.currentEntries.map(item => `
-                <tr>
-                    <td style="color:var(--text-muted); font-size:0.75rem;">${item.time}</td>
-                    <td><b>${escapeHtml(item.serviceName)}</b></td>
-                    <td style="direction:ltr; font-weight:bold; color:var(--primary-dark);">+${item.score}</td>
-                    <td><button class="btn-delete-log" onclick="deleteEntry(${item.id})">حذف</button></td>
-                </tr>
-            `).join('');
-        }
-    }
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js', { scope: './' }).catch(e => console.error(e)));
+}
 
-    function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    }
-
-    // ================= پشتیبان‌گیری و بازیابی (Backup / Restore) =================
-    function openBackupModal() {
-        document.getElementById('backupModal').hidden = false;
-    }
-    function closeBackupModal() {
-        document.getElementById('backupModal').hidden = true;
-    }
-
-    function exportBackupFile() {
-        const backupData = {
-            appName: 'NursePersonalTariff',
-            version: '2.0',
-            exportedAt: new Date().toISOString(),
-            data: appState
-        };
-
-        const jsonString = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupData, null, 2));
-        const downloadAnchor = document.createElement('a');
-        const fileNameDate = (appState.shiftDate || 'backup').replace(/\//g, '-');
-        downloadAnchor.setAttribute("href", jsonString);
-        downloadAnchor.setAttribute("download", `Nurse_Backup_${fileNameDate}.json`);
-        document.body.appendChild(downloadAnchor);
-        downloadAnchor.click();
-        downloadAnchor.remove();
-    }
-
-    function handleImportFile(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            try {
-                const imported = JSON.parse(e.target.result);
-                if (imported.data && Array.isArray(imported.data.shiftArchive)) {
-                    if (confirm('اطلاعات فایل پشتیبان تایید شد. آیا مایلید داده‌های فعلی با اطلاعات این فایل جایگزین شوند؟')) {
-                        appState = imported.data;
-                        saveToStorage();
-                        applyMetaToInputs();
-                        updateUI();
-                        closeBackupModal();
-                        alert('اطلاعات با موفقیت بازیابی شد.');
-                    }
-                } else {
-                    alert('ساختار فایل پشتیبان نامعتبر است.');
-                }
-            } catch (err) {
-                alert('خطا در پردازش فایل: فایل انتخابی معتبر نیست.');
-            }
-        };
-        reader.readAsText(file);
-        event.target.value = '';
-    }
-
-    function exportToCSV() {
-        if (!appState.shiftArchive || appState.shiftArchive.length === 0) {
-            alert('هیچ شیفت آرشیوشده‌ای برای ایجاد گزارش اکسل موجود نیست.');
-            return;
-        }
-
-        const shiftLabels = { morning: 'صبح', evening: 'عصر', night: 'شب' };
-        let csvContent = "\uFEFFتاریخ,نوع شیفت,تعداد خدمات,امتیاز خام,ضریب شیفت,امتیاز نهایی\n";
-
-        appState.shiftArchive.forEach(s => {
-            const row = [
-                `"${s.date}"`,
-                `"${shiftLabels[s.shiftType] || s.shiftType}"`,
-                s.itemsCount,
-                s.rawScore,
-                s.multiplier,
-                s.finalScore
-            ];
-            csvContent += row.join(",") + "\n";
-        });
-
-        const encodedUri = encodeURI("data:text/csv;charset=utf-8," + csvContent);
-        const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
-        link.setAttribute("download", `Nurse_Report_${new Date().getTime()}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-    }
-
-    // ================= آرشیو شیفت‌ها =================
-    function openArchiveModal() {
-        const tbody = document.getElementById('archiveTbody');
-        const shiftLabels = { morning: 'صبح', evening: 'عصر', night: 'شب' };
-
-        if (appState.shiftArchive.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:15px; color:var(--text-muted);">هیچ شیفت ذخیره‌شده‌ای وجود ندارد.</td></tr>`;
-            document.getElementById('archiveGrandTotal').textContent = '';
-        } else {
-            let totalPts = 0;
-            let totalPatients = 0;
-            tbody.innerHTML = appState.shiftArchive.map(s => {
-                totalPts += s.finalScore;
-                totalPatients += s.itemsCount;
-                return `
-                    <tr>
-                        <td>${escapeHtml(s.date)}</td>
-                        <td>${shiftLabels[s.shiftType] || s.shiftType}</td>
-                        <td>${s.itemsCount}</td>
-                        <td style="direction:ltr;">${s.rawScore}</td>
-                        <td>${s.multiplier}</td>
-                        <td style="direction:ltr; font-weight:bold; color:var(--primary-dark);">${s.finalScore}</td>
-                        <td><button class="btn-delete-log" onclick="deleteArchiveItem(${s.id})">✕</button></td>
-                    </tr>
-                `;
-            }).join('');
-            document.getElementById('archiveGrandTotal').textContent = `جمع کل امتیازات نهایی: ${totalPts.toFixed(2)} (تعداد کل خدمات: ${totalPatients})`;
-        }
-
-        document.getElementById('archiveModal').hidden = false;
-    }
-
-    function closeArchiveModal() {
-        document.getElementById('archiveModal').hidden = true;
-    }
-
-    function deleteArchiveItem(id) {
-        if (confirm('این شیفت از سوابق حذف شود؟')) {
-            appState.shiftArchive = appState.shiftArchive.filter(s => s.id !== id);
-            saveToStorage();
-            openArchiveModal();
-        }
-    }
-
-    function clearAllArchive() {
-        if (confirm('کل سوابق شیفت‌های ذخیره‌شده پاک شود؟')) {
-            appState.shiftArchive = [];
-            saveToStorage();
-            openArchiveModal();
-        }
-    }
-
-    init();
-</script>
-
-<script>
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./service-worker.js', { scope: './' })
-                .catch(err => console.error('ServiceWorker Error:', err));
-        });
-    }
+init();
 </script>
 </body>
 </html>
