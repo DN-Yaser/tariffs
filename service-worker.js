@@ -1,4 +1,4 @@
-const CACHE = 'nurse-personal-cache-v2';
+const CACHE = 'nurse-personal-cache-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './shabnam.ttf', './shabnam_bold.ttf', './icon.png'];
 
 self.addEventListener('install', e => {

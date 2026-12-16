@@ -58,6 +58,12 @@ button{cursor:pointer;font-family:inherit}
 .score .v{font-size:2.1rem;font-weight:700;line-height:1.1}
 .score .v span{font-size:.95rem;font-weight:400}
 .score .m{font-size:.78rem;opacity:.88}
+.score-breakdown{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;margin-top:.4rem}
+.score-item{display:inline-flex;align-items:center;gap:.3rem;background:rgba(255,255,255,.18);padding:.14rem .45rem;border-radius:.4rem;white-space:nowrap}
+.score-item small{font-size:.68rem;opacity:.92}
+.score-item b{font-size:.8rem}
+.score-item.pending{background:rgba(255,255,255,.28);outline:1px dashed rgba(255,255,255,.7)}
+.score-empty{font-size:.72rem;opacity:.9}
 .sact{display:flex;flex-direction:column;align-items:flex-end;gap:.4rem}
 .cnt{font-size:.75rem;background:rgba(255,255,255,.2);padding:.1rem .55rem;border-radius:1rem}
 .fin{background:#fff;color:var(--dark);border:none;padding:.5rem .8rem;border-radius:.5rem;font-size:.85rem;font-weight:700}
@@ -168,9 +174,9 @@ th{color:var(--muted);background:#f8fafc;position:sticky;top:0;white-space:nowra
 
 <div class="score">
   <div>
-    <div class="t">مجموع امتیاز نهایی شیفت من</div>
+    <div class="t">مجموع امتیاز نهایی شیفت‌های این روز</div>
     <div class="v"><b id="finalScoreDisplay">۰</b> <span>امتیاز</span></div>
-    <div class="m" id="scoreMathDisplay"></div>
+    <div class="m score-breakdown" id="scoreMathDisplay" aria-live="polite"></div>
   </div>
   <div class="sact">
     <span class="cnt" id="serviceCountDisplay"></span>
@@ -204,7 +210,7 @@ th{color:var(--muted);background:#f8fafc;position:sticky;top:0;white-space:nowra
 </div>
 
 <div class="bar">
-  <div><small>امتیاز نهایی شیفت</small><b id="mobileFinalScore">۰</b></div>
+  <div><small>امتیاز نهایی روز</small><b id="mobileFinalScore">۰</b></div>
   <div class="mo" style="align-items:flex-end"><small id="monthLabel">مجموع ماهانه</small><b id="monthTotal">۰</b></div>
 </div>
 
@@ -435,16 +441,61 @@ function renderServicesList() {
   make(personalServices.escort, 'escortContainer');
 }
 
+function archivedFinalScore(shift) {
+  const hasSavedScore = shift && shift.finalScore !== null && shift.finalScore !== undefined && shift.finalScore !== '';
+  const savedScore = hasSavedScore ? Number(shift.finalScore) : NaN;
+  if (Number.isFinite(savedScore)) return savedScore;
+  const rawScore = Number(shift && shift.rawScore);
+  const multiplier = Number(shift && shift.multiplier);
+  return (Number.isFinite(rawScore) ? rawScore : 0) * (Number.isFinite(multiplier) ? multiplier : 1);
+}
+
 function updateUI() {
   const c = calc();
-  $('finalScoreDisplay').textContent = fmt(c.final);
-  $('scoreMathDisplay').textContent = `خام: ${fmt(c.raw)} × ضریب: ${fmt(c.mult)}`;
-  $('serviceCountDisplay').textContent = `${fmt(appState.currentEntries.length)} خدمت ثبت شده`;
-  $('mobileFinalScore').textContent = fmt(c.final);
+  const selectedDate = dateStr(cur);
+  const archivedForDay = (Array.isArray(appState.shiftArchive) ? appState.shiftArchive : []).filter(shift => {
+    const d = parseDate(shift.date);
+    return d && dateStr(d) === selectedDate;
+  });
+
+  // تمام شیفت‌های بسته‌شده در تاریخ انتخابی، مستقل از شیفت انتخاب‌شده در فرم، نمایش داده می‌شوند.
+  const dayShifts = archivedForDay.map(shift => {
+    const count = Number(shift.itemsCount);
+    return {
+      label: SHIFTS[shift.shiftType] || shift.shiftType || 'نامشخص',
+      score: archivedFinalScore(shift),
+      itemsCount: Number.isFinite(count) ? count : (Array.isArray(shift.entries) ? shift.entries.length : 0),
+      pending: false
+    };
+  });
+
+  // امتیاز شیفتی که هنوز بسته و ذخیره نشده، با برچسب «در حال ثبت» از سوابق تفکیک می‌شود.
+  if (appState.currentEntries.length) {
+    dayShifts.push({
+      label: SHIFTS[appState.shiftType] || appState.shiftType || 'نامشخص',
+      score: c.final,
+      itemsCount: appState.currentEntries.length,
+      pending: true
+    });
+  }
+
+  const dayTotal = +dayShifts.reduce((sum, shift) => sum + shift.score, 0).toFixed(2);
+  const dayItemsCount = dayShifts.reduce((sum, shift) => sum + shift.itemsCount, 0);
+  $('finalScoreDisplay').textContent = fmt(dayTotal);
+  $('scoreMathDisplay').innerHTML = dayShifts.length
+    ? dayShifts.map(shift => `<span class="score-item${shift.pending ? ' pending' : ''}"><small>${escapeHtml(shift.label)}${shift.pending ? ' · در حال ثبت' : ''}</small><b>${fmt(shift.score)}</b></span>`).join('')
+    : '<span class="score-empty">برای این تاریخ امتیازی ثبت نشده است.</span>';
+  $('serviceCountDisplay').textContent = `${fmt(dayItemsCount)} خدمت در این روز`;
+  $('mobileFinalScore').textContent = fmt(dayTotal);
+
   const mk = cur.jy * 100 + cur.jm;
-  const saved = appState.shiftArchive.reduce((t, s) => { const d = parseDate(s.date); return d && d.jy * 100 + d.jm === mk ? t + s.finalScore : t; }, 0);
+  const saved = (Array.isArray(appState.shiftArchive) ? appState.shiftArchive : []).reduce((total, shift) => {
+    const d = parseDate(shift.date);
+    return d && d.jy * 100 + d.jm === mk ? total + archivedFinalScore(shift) : total;
+  }, 0);
   $('monthLabel').textContent = `مجموع امتیاز ${MONTHS[cur.jm - 1]} ${faD(cur.jy)}`;
   $('monthTotal').textContent = fmt(+(saved + c.final).toFixed(2));
+
   const tb = $('entriesTbody');
   tb.innerHTML = appState.currentEntries.length ? appState.currentEntries.map(i => `
     <tr><td style="color:var(--muted);font-size:.75rem">${i.time}</td><td><b>${escapeHtml(i.serviceName)}</b></td>
