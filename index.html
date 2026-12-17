@@ -77,13 +77,17 @@ button{cursor:pointer;font-family:inherit}
 .cat:first-child{margin-top:0}
 .cbadge{font-size:.7rem;color:var(--dark);background:var(--light);padding:.1rem .5rem;border-radius:.3rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.4rem;margin-bottom:.6rem}
+#escortContainer{grid-template-columns:1fr}
+.sb.injection{border:1.5px dashed #0d9488;background:#f0fdfa}
+.injection .sc{font-size:.72rem;font-weight:700;direction:rtl;background:#ccfbf1;color:#115e59}
+.shift-tag{display:inline-flex;align-items:center;margin-right:.35rem;padding:.08rem .4rem;border-radius:.3rem;background:#ccfbf1;color:#115e59;font-size:.7rem;font-weight:700}
 .sb{background:#fff;border:1px solid var(--border);border-radius:.55rem;padding:.6rem .6rem;display:flex;justify-content:space-between;align-items:center;gap:.4rem;text-align:right;user-select:none;min-width:0}
 .sb:active{transform:scale(.97);background:#f1f5f9;border-color:var(--primary)}
 .sb.tri{border:1.5px solid #99f6e4;background:#f0fdfa}
 .sb.big{grid-column:1/-1;border:2px solid #5eead4;background:#fff}
-.sn{font-size:.88rem;font-weight:700;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.sn{font-size:.8rem;font-weight:600;line-height:1.4;min-width:0;overflow-wrap:anywhere}
 .sn small{display:block;font-size:.7rem;font-weight:400;color:var(--muted)}
-.sc{flex:0 0 auto;background:var(--light);color:var(--dark);font-size:.9rem;font-weight:700;padding:.15rem .5rem;border-radius:.4rem;direction:ltr;white-space:nowrap}
+.sc{flex:0 0 auto;background:var(--light);color:var(--dark);font-size:1rem;font-weight:800;padding:.15rem .55rem;border-radius:.4rem;direction:ltr;white-space:nowrap;line-height:1.25}
 .hw{overflow-x:auto;max-height:280px}
 table{width:100%;border-collapse:collapse;font-size:.82rem}
 th,td{padding:.4rem .35rem;text-align:right;border-bottom:1px solid var(--border)}
@@ -214,6 +218,13 @@ th{color:var(--muted);background:#f8fafc;position:sticky;top:0;white-space:nowra
   <div class="grid" id="careContainer"></div>
   <div class="cat">۴. اعزام و انتقال بیمار</div>
   <div class="grid" id="escortContainer"></div>
+  <div class="cat">۵. تزریقات</div>
+  <div class="grid" id="injectionContainer">
+    <button class="sb injection" onclick="addPersonalService('تزریقات', 0)">
+      <span class="sn">ثبت محل خدمت تزریقات<small>بدون امتیاز؛ فقط برای ثبت در سوابق</small></span>
+      <span class="sc">ثبت</span>
+    </button>
+  </div>
 </div>
 
 <div class="box">
@@ -627,8 +638,9 @@ function renderDayDetail() {
     (s.entries || []).forEach(e => { const x = g[e.serviceName] = g[e.serviceName] || { n: 0, sum: 0, sc: e.score }; x.n++; x.sum += e.score; });
     const rows = Object.entries(g).sort((a, b) => b[1].sum - a[1].sum).map(([name, x]) =>
       `<tr><td>${escapeHtml(name)}</td><td>${fmt(x.n)}</td><td style="direction:ltr">${fmt(+x.sum.toFixed(2))}</td></tr>`).join('');
+    const hasInjection = (s.entries || []).some(e => e.serviceName === 'تزریقات');
     h += `<div class="sh">
-      <div class="hd"><span>شیفت <b>${SHIFTS[s.shiftType] || s.shiftType}</b> | ضریب ${fmt(s.multiplier)}</span>
+      <div class="hd"><span>شیفت <b>${SHIFTS[s.shiftType] || s.shiftType}</b>${hasInjection ? '<small class="shift-tag">تزریقات</small>' : ''} | ضریب ${fmt(s.multiplier)}</span>
       <button class="del" onclick="deleteArchiveItem(${s.id})">حذف شیفت</button></div>
       <div class="hd" style="margin-bottom:.3rem"><span>خام: ${fmt(s.rawScore)}</span><span>نهایی: <b>${fmt(s.finalScore)}</b></span><span>${fmt(s.itemsCount)} خدمت</span></div>
       <div class="hw" style="max-height:none"><table><thead><tr><th>گروه عملکردی</th><th>تعداد</th><th>امتیاز</th></tr></thead>
