@@ -129,7 +129,7 @@ th{color:var(--muted);background:#f8fafc;position:sticky;top:0;white-space:nowra
 .sh .hd{display:flex;justify-content:space-between;align-items:center;gap:.4rem;flex-wrap:wrap;font-size:.85rem;margin-bottom:.4rem}
 .sh .hd b{color:var(--dark)}
 .sh table{font-size:.8rem}
-.sum{background:#f0fdfa;border-radius:.5rem;padding:.4rem .6rem;font-size:.85rem;font-weight:700;color:var(--dark);margin-bottom:.5rem}
+.sum{background:#f0fdfa;border-radius:.5rem;padding:.4rem .6rem;font-size:.85rem;font-weight:700;color:var(--dark);margin-bottom:.5rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.sum-text{min-width:0;flex:1}.detail-btn{border:1px solid #5eead4;background:#fff;color:var(--dark);border-radius:.4rem;padding:.28rem .55rem;font-size:.74rem;font-weight:700;white-space:nowrap}.detail-btn:active{background:#ccfbf1;transform:scale(.97)}.monthly-table-wrap{overflow-x:auto}.monthly-table-wrap table{font-size:.82rem}.monthly-total-note{font-size:.75rem;color:var(--muted);margin-top:.55rem;line-height:1.7}
 </style>
 </head>
 <body>
@@ -265,10 +265,17 @@ th{color:var(--muted);background:#f8fafc;position:sticky;top:0;white-space:nowra
       <div class="t" id="calTitle"></div>
       <button class="nav" onclick="archMove(1)" aria-label="ماه بعد"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     </div>
-    <div class="sum" id="calSum"></div>
+    <div class="sum"><span class="sum-text" id="calSum"></span><button class="detail-btn" type="button" onclick="openMonthlyBreakdown()">ریز امتیازات</button></div>
     <div class="cal" id="calGrid"></div>
     <div class="dt" id="dayDetail" hidden></div>
     <div style="margin-top:.7rem;text-align:left"><button class="del" onclick="clearAllArchive()">حذف کل سوابق</button></div>
+  </div>
+</div>
+
+<div class="mb" id="monthlyBreakdownModal" hidden onclick="if(event.target===this)closeMonthlyBreakdown()">
+  <div class="modal">
+    <div class="mh"><h3 id="monthlyBreakdownTitle">ریز امتیازات ماه</h3><button class="x" onclick="closeMonthlyBreakdown()">✕</button></div>
+    <div id="monthlyBreakdownContent"></div>
   </div>
 </div>
 
@@ -625,6 +632,33 @@ function renderCalendar() {
 }
 
 function selectDay(k) { archSel = k; renderCalendar(); }
+
+function openMonthlyBreakdown() {
+  const { jy, jm } = arch;
+  const monthShifts = appState.shiftArchive.filter(s => {
+    const d = parseDate(shiftDay(s));
+    return d && d.jy === jy && d.jm === jm;
+  });
+  const groups = {};
+  monthShifts.forEach(s => (s.entries || []).forEach(e => {
+    const name = e.serviceName || 'سایر';
+    const g = groups[name] = groups[name] || { count: 0, score: 0 };
+    g.count += 1;
+    g.score += Number(e.score) || 0;
+  }));
+  const rows = Object.entries(groups).sort((a,b) => b[1].score - a[1].score || b[1].count - a[1].count)
+    .map(([name, g]) => `<tr><td>${escapeHtml(name)}</td><td>${fmt(g.count)}</td><td style="direction:ltr">${fmt(+g.score.toFixed(2))}</td></tr>`).join('');
+  const totalRaw = Object.values(groups).reduce((a,g) => a + g.score, 0);
+  const totalFinal = monthShifts.reduce((a,s) => a + (Number(s.finalScore) || 0), 0);
+  $('monthlyBreakdownTitle').textContent = `ریز امتیازات ${MONTHS[jm - 1]} ${faD(jy)}`;
+  $('monthlyBreakdownContent').innerHTML = monthShifts.length ? `
+    <div class="monthly-table-wrap"><table><thead><tr><th>عنوان خدمت</th><th>تعداد</th><th>امتیاز خام</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="monthly-total-note">مجموع امتیاز خام خدمات: <b>${fmt(+totalRaw.toFixed(2))}</b><br>مجموع امتیاز نهایی شیفت‌ها با ضرایب: <b>${fmt(+totalFinal.toFixed(2))}</b><br>تعداد شیفت‌های ثبت‌شده: <b>${fmt(monthShifts.length)}</b></div>`
+    : '<div class="monthly-total-note">برای این ماه سابقه‌ای ثبت نشده است.</div>';
+  $('monthlyBreakdownModal').hidden = false;
+}
+
+function closeMonthlyBreakdown() { $('monthlyBreakdownModal').hidden = true; }
 
 function renderDayDetail() {
   const box = $('dayDetail');
